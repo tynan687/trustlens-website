@@ -409,6 +409,181 @@
       animation: statusPulse 2s ease-in-out infinite;
     }
 
+    /* ═══ RADAR RINGS ═══ */
+    .hero-radar {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px;
+      height: 600px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      animation: heroEntrance 2s var(--ease-out-expo) 0.3s forwards;
+    }
+    .radar-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px dashed rgba(6, 182, 212, 0.12);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .radar-ring-1 {
+      width: 100%;
+      height: 100%;
+      animation: radarSpin 60s linear infinite;
+    }
+    .radar-ring-2 {
+      width: 72%;
+      height: 72%;
+      border-color: rgba(99, 102, 241, 0.1);
+      border-style: dotted;
+      animation: radarSpinReverse 45s linear infinite;
+    }
+    .radar-ring-3 {
+      width: 44%;
+      height: 44%;
+      border-color: rgba(6, 182, 212, 0.08);
+      animation: radarSpin 30s linear infinite;
+    }
+    @keyframes radarSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+    @keyframes radarSpinReverse { to { transform: translate(-50%, -50%) rotate(-360deg); } }
+
+    .radar-blip {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan), 0 0 20px rgba(6, 182, 212, 0.3);
+      animation: blipPulse 3s ease-in-out infinite;
+    }
+    .radar-blip-1 { top: 0; left: 50%; transform: translateX(-50%); animation-delay: 0s; }
+    .radar-blip-2 { top: 50%; right: 0; transform: translateY(-50%); animation-delay: 1s; }
+    .radar-blip-3 { bottom: 14%; left: 14%; animation-delay: 2s; }
+    @keyframes blipPulse {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.5); }
+    }
+
+    /* ═══ TYPING EFFECT ═══ */
+    .hero-typing {
+      margin-top: 20px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      color: var(--cyan);
+      letter-spacing: 1px;
+      height: 20px;
+      opacity: 0;
+      animation: heroEntrance 1s var(--ease-out-expo) 1.3s forwards;
+    }
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 14px;
+      background: var(--cyan);
+      margin-left: 2px;
+      vertical-align: middle;
+      animation: cursorBlink 1s step-end infinite;
+    }
+    @keyframes cursorBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* ═══ CREDIBILITY STRIP ═══ */
+    .credibility-strip {
+      padding: 32px 0;
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: rgba(6, 6, 15, 0.6);
+      backdrop-filter: blur(10px);
+      position: relative;
+      z-index: 2;
+    }
+    .credibility-track {
+      display: flex;
+      gap: 64px;
+      animation: credibilityScroll 30s linear infinite;
+      width: max-content;
+    }
+    .credibility-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .credibility-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+    @keyframes credibilityScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ═══ TRUST GAUGE ═══ */
+    .trust-gauge {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 48px;
+    }
+    .trust-gauge svg {
+      width: 200px;
+      height: 120px;
+      overflow: visible;
+    }
+    .gauge-bg {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 6;
+      stroke-linecap: round;
+    }
+    .gauge-fill {
+      fill: none;
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-dasharray: 251;
+      stroke-dashoffset: 251;
+      transition: stroke-dashoffset 2s var(--ease-out-expo);
+    }
+    .gauge-fill.animated {
+      stroke-dashoffset: 25;
+    }
+    .gauge-label {
+      fill: var(--green);
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      text-anchor: middle;
+      opacity: 0;
+      transition: opacity 0.5s 1.5s;
+    }
+    .gauge-label.animated { opacity: 1; }
+
+    /* ═══ SECTION BACKGROUNDS ═══ */
+    #how { background: radial-gradient(ellipse at 20% 50%, rgba(99, 102, 241, 0.03) 0%, transparent 60%); }
+    #tiers { background: radial-gradient(ellipse at 80% 30%, rgba(6, 182, 212, 0.03) 0%, transparent 60%); }
+    #research { background: radial-gradient(ellipse at 30% 70%, rgba(99, 102, 241, 0.03) 0%, transparent 60%); }
+    #privacy { background: radial-gradient(ellipse at 70% 40%, rgba(34, 197, 94, 0.02) 0%, transparent 60%); }
+
     /* ═══ SECTIONS ═══ */
     section { padding: 120px 0; position: relative; }
     .section-label {
@@ -1002,6 +1177,9 @@
       .hero-orb-2 { width: 250px; height: 250px; }
       .hero-orb-3 { display: none; }
       .data-flow { display: none; }
+      .hero-radar { width: 350px; height: 350px; }
+      .hero-typing { font-size: 11px; }
+      .trust-gauge svg { width: 160px; height: 100px; }
       .research-grid { grid-template-columns: 1fr; }
       .privacy-points { grid-template-columns: 1fr; }
     }
@@ -1044,10 +1222,18 @@
   <div class="hero-orb hero-orb-1"></div>
   <div class="hero-orb hero-orb-2"></div>
   <div class="hero-orb hero-orb-3"></div>
+  <div class="hero-radar">
+    <div class="radar-ring radar-ring-1"><div class="radar-blip radar-blip-1"></div></div>
+    <div class="radar-ring radar-ring-2"><div class="radar-blip radar-blip-2"></div></div>
+    <div class="radar-ring radar-ring-3"><div class="radar-blip radar-blip-3"></div></div>
+  </div>
   <div class="container hero-content">
     <div class="hero-badge">Research-Backed Relationship Intelligence</div>
     <h1>Awareness through <em>patterns</em>,<br>not accusations</h1>
     <p>Trust Lens helps couples understand their relationship health through communication pattern analysis. Both partners participate. Neither sees the other's data. The truth lives in the patterns.</p>
+    <div class="hero-typing">
+      <span id="typing-text"></span><span class="typing-cursor"></span>
+    </div>
     <div class="hero-cta">
       <a href="#download" class="btn btn-primary">Get Trust Lens</a>
       <a href="#how" class="btn btn-secondary">See The Protocol</a>
@@ -1059,6 +1245,23 @@
     </div>
   </div>
 </section>
+
+<div class="credibility-strip">
+  <div class="credibility-track">
+    <div class="credibility-item"><div class="credibility-icon">&diamondsuit;</div>Peer-Reviewed Research</div>
+    <div class="credibility-item"><div class="credibility-icon">&loz;</div>Zero-Knowledge Encryption</div>
+    <div class="credibility-item"><div class="credibility-icon">&bull;</div>Mutual Consent Architecture</div>
+    <div class="credibility-item"><div class="credibility-icon">&check;</div>Australian Privacy Compliant</div>
+    <div class="credibility-item"><div class="credibility-icon">&oplus;</div>AI-Powered Analysis</div>
+    <div class="credibility-item"><div class="credibility-icon">&circledcirc;</div>Crypto-Shredding Data Destruction</div>
+    <div class="credibility-item"><div class="credibility-icon">&diamondsuit;</div>Peer-Reviewed Research</div>
+    <div class="credibility-item"><div class="credibility-icon">&loz;</div>Zero-Knowledge Encryption</div>
+    <div class="credibility-item"><div class="credibility-icon">&bull;</div>Mutual Consent Architecture</div>
+    <div class="credibility-item"><div class="credibility-icon">&check;</div>Australian Privacy Compliant</div>
+    <div class="credibility-item"><div class="credibility-icon">&oplus;</div>AI-Powered Analysis</div>
+    <div class="credibility-item"><div class="credibility-icon">&circledcirc;</div>Crypto-Shredding Data Destruction</div>
+  </div>
+</div>
 
 <div class="section-divider"></div>
 
@@ -1100,6 +1303,22 @@
     <div class="section-label reveal">Analysis Output</div>
     <h2 class="section-title reveal reveal-delay-1">Honest, measured, never accusatory</h2>
     <p class="section-desc reveal reveal-delay-2">Trust Lens communicates in tiers. It's gentle when patterns are ambiguous and direct when they're clear.</p>
+
+    <div class="trust-gauge reveal reveal-delay-3" id="trust-gauge">
+      <svg viewBox="0 0 200 120">
+        <defs>
+          <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="var(--red)"/>
+            <stop offset="35%" stop-color="var(--orange)"/>
+            <stop offset="65%" stop-color="var(--yellow)"/>
+            <stop offset="100%" stop-color="var(--green)"/>
+          </linearGradient>
+        </defs>
+        <path class="gauge-bg" d="M 20 100 A 80 80 0 0 1 180 100"/>
+        <path class="gauge-fill" id="gauge-fill" d="M 20 100 A 80 80 0 0 1 180 100" stroke="url(#gaugeGrad)"/>
+        <text class="gauge-label" id="gauge-label" x="100" y="95">HEALTHY</text>
+      </svg>
+    </div>
 
     <div class="tiers">
       <div class="tier active reveal reveal-delay-1" data-color="var(--green)" onclick="toggleTier(this)">
@@ -1559,6 +1778,60 @@
   }, { threshold: 0.5 });
 
   document.querySelectorAll('[data-count]').forEach(el => counterObserver.observe(el));
+})();
+
+// ═══ TYPING EFFECT ═══
+(function() {
+  const phrases = [
+    'Analyzing communication patterns...',
+    '14-day calibration in progress...',
+    'Privacy-sovereign architecture active...',
+    'Zero-knowledge encryption enabled...',
+    'Behavioral baseline established...',
+  ];
+  const el = document.getElementById('typing-text');
+  if (!el) return;
+  let phraseIdx = 0, charIdx = 0, deleting = false;
+
+  function tick() {
+    const phrase = phrases[phraseIdx];
+    if (!deleting) {
+      el.textContent = phrase.slice(0, charIdx + 1);
+      charIdx++;
+      if (charIdx >= phrase.length) {
+        setTimeout(() => { deleting = true; tick(); }, 2000);
+        return;
+      }
+      setTimeout(tick, 50 + Math.random() * 30);
+    } else {
+      el.textContent = phrase.slice(0, charIdx);
+      charIdx--;
+      if (charIdx < 0) {
+        deleting = false;
+        charIdx = 0;
+        phraseIdx = (phraseIdx + 1) % phrases.length;
+        setTimeout(tick, 400);
+        return;
+      }
+      setTimeout(tick, 25);
+    }
+  }
+  setTimeout(tick, 2000);
+})();
+
+// ═══ TRUST GAUGE ANIMATION ═══
+(function() {
+  const gaugeObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        document.getElementById('gauge-fill').classList.add('animated');
+        document.getElementById('gauge-label').classList.add('animated');
+        gaugeObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  const gauge = document.getElementById('trust-gauge');
+  if (gauge) gaugeObserver.observe(gauge);
 })();
 
 // ═══ TIER INTERACTIVITY ═══
