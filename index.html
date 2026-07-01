@@ -1,0 +1,1590 @@
+<!--
+  Trust Lens — Main Landing Page
+  ==============================
+  Product:  Trust Lens by Zero Gravity Data Analytics
+  Stack:    Vanilla HTML/CSS/JS — no build tools, no framework
+  Fonts:    Space Grotesk (headings) + Inter (body) via Google Fonts
+  Design:   "Living Data Interface" — sci-fi futuristic, dark theme
+
+  Structure:
+    - Canvas particle background (neural network aesthetic)
+    - Hero with staggered entrance animations + floating gradient orbs
+    - How It Works (4 steps with scroll-reveal)
+    - Tier System (interactive, expandable trust levels)
+    - Research (6 citation cards with holographic shimmer)
+    - Privacy Architecture (SVG checkmark draw animations)
+    - Invest (animated counters + interest form, stores to localStorage)
+    - Download (app store links + system notice disclaimer)
+
+  Security:
+    - All user-generated content in forms is NOT rendered as HTML
+    - Investor form stores to localStorage only (wire to backend when ready)
+    - CSP headers handled by Caddy server, not in HTML
+    - No external JS dependencies
+
+  Deployment: Served by Caddy at zerogravitydataanalytics.com / trustlens.com.au
+  Last updated: July 2026
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trust Lens — Awareness Through Patterns, Not Accusations</title>
+  <meta name="description" content="Trust Lens is a research-backed mobile app that helps couples assess relationship health through communication pattern analysis. Both partners participate. Privacy-first. No accusations.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #06060f;
+      --bg-card: #0a0a1a;
+      --bg-card-hover: #0f0f25;
+      --border: #1a1a35;
+      --border-glow: rgba(99, 102, 241, 0.15);
+      --text: #e2e2f0;
+      --text-muted: #8888aa;
+      --text-dim: #555577;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.15);
+      --accent-bright: #818cf8;
+      --cyan: #06b6d4;
+      --cyan-glow: rgba(6, 182, 212, 0.15);
+      --cyan-bright: #22d3ee;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --orange: #f97316;
+      --red: #ef4444;
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', -apple-system, sans-serif;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* Particle Canvas */
+    #particle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Scanline Overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(255, 255, 255, 0.015) 2px,
+        rgba(255, 255, 255, 0.015) 4px
+      );
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
+
+    /* ═══ SCROLL REVEAL ═══ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+    .reveal-delay-5 { transition-delay: 0.5s; }
+    .reveal-delay-6 { transition-delay: 0.6s; }
+
+    /* ═══ NAV ═══ */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(6, 6, 15, 0.8);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--cyan), var(--accent), transparent);
+      opacity: 0.4;
+      animation: navGlow 4s ease-in-out infinite;
+    }
+    @keyframes navGlow {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 0.5; }
+    }
+    nav .container { display: flex; justify-content: space-between; align-items: center; height: 64px; }
+    .nav-brand {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 4px;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .nav-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      font-family: var(--font-display);
+    }
+    .nav-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan), 0 0 16px rgba(6, 182, 212, 0.3);
+      animation: statusPulse 2s ease-in-out infinite;
+    }
+    @keyframes statusPulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--cyan), 0 0 16px rgba(6, 182, 212, 0.3); }
+      50% { opacity: 0.6; box-shadow: 0 0 4px var(--cyan), 0 0 8px rgba(6, 182, 212, 0.2); }
+    }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+      transition: color 0.3s;
+      font-family: var(--font-display);
+    }
+    .nav-links a:hover { color: var(--cyan-bright); }
+
+    /* ═══ HERO ═══ */
+    .hero {
+      padding: 180px 0 120px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Floating gradient orbs */
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hero-orb-1 {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.15), transparent 70%);
+      top: -100px;
+      left: -150px;
+      animation: orbFloat1 20s ease-in-out infinite;
+    }
+    .hero-orb-2 {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.12), transparent 70%);
+      bottom: -50px;
+      right: -100px;
+      animation: orbFloat2 25s ease-in-out infinite;
+    }
+    .hero-orb-3 {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.08), transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation: orbFloat3 18s ease-in-out infinite;
+    }
+    @keyframes orbFloat1 {
+      0%, 100% { transform: translate(0, 0); }
+      33% { transform: translate(40px, 30px); }
+      66% { transform: translate(-20px, 50px); }
+    }
+    @keyframes orbFloat2 {
+      0%, 100% { transform: translate(0, 0); }
+      33% { transform: translate(-30px, -40px); }
+      66% { transform: translate(50px, -20px); }
+    }
+    @keyframes orbFloat3 {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.3); }
+    }
+
+    .hero-content { position: relative; z-index: 2; }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--accent-glow);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: var(--accent-bright);
+      padding: 8px 20px;
+      border-radius: 24px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 36px;
+      font-family: var(--font-display);
+      opacity: 0;
+      transform: translateY(-20px);
+      animation: heroEntrance 0.8s var(--ease-out-expo) 0.2s forwards;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(38px, 6vw, 68px);
+      font-weight: 300;
+      line-height: 1.1;
+      margin-bottom: 28px;
+      letter-spacing: -1px;
+      opacity: 0;
+      animation: heroEntrance 1s var(--ease-out-expo) 0.5s forwards;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--cyan-bright);
+      font-weight: 400;
+      position: relative;
+      text-shadow: 0 0 30px rgba(6, 182, 212, 0.3);
+      animation: glowPulse 3s ease-in-out infinite;
+    }
+    @keyframes glowPulse {
+      0%, 100% { text-shadow: 0 0 20px rgba(6, 182, 212, 0.2); }
+      50% { text-shadow: 0 0 40px rgba(6, 182, 212, 0.4), 0 0 80px rgba(6, 182, 212, 0.1); }
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 44px;
+      font-weight: 300;
+      opacity: 0;
+      animation: heroEntrance 1s var(--ease-out-expo) 0.8s forwards;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      opacity: 0;
+      animation: heroEntrance 1s var(--ease-out-expo) 1.1s forwards;
+    }
+
+    @keyframes heroEntrance {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn {
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s var(--ease-out-expo);
+      cursor: pointer;
+      border: none;
+      font-family: var(--font-display);
+      letter-spacing: 0.5px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      color: white;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+      animation: btnScan 4s ease-in-out infinite;
+    }
+    @keyframes btnScan {
+      0% { left: -100%; }
+      50%, 100% { left: 200%; }
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(99, 102, 241, 0.5), 0 10px 30px rgba(99, 102, 241, 0.2);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      border-color: var(--cyan);
+      color: var(--cyan-bright);
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.1);
+    }
+
+    /* Data Flow Line */
+    .data-flow {
+      margin-top: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      animation: heroEntrance 1s var(--ease-out-expo) 1.5s forwards;
+    }
+    .data-flow-line {
+      width: 200px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      position: relative;
+    }
+    .data-flow-line::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: 30px;
+      height: 3px;
+      background: var(--cyan);
+      border-radius: 2px;
+      box-shadow: 0 0 8px var(--cyan);
+      animation: dataFlowMove 3s linear infinite;
+    }
+    @keyframes dataFlowMove {
+      0% { left: -30px; opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { left: 100%; opacity: 0; }
+    }
+    .data-flow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      margin: 0 16px;
+      animation: statusPulse 2s ease-in-out infinite;
+    }
+
+    /* ═══ SECTIONS ═══ */
+    section { padding: 120px 0; position: relative; }
+    .section-label {
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      font-family: var(--font-display);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-label::before {
+      content: '';
+      width: 24px;
+      height: 1px;
+      background: var(--cyan);
+      box-shadow: 0 0 6px rgba(6, 182, 212, 0.5);
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4vw, 36px);
+      font-weight: 300;
+      margin-bottom: 16px;
+      letter-spacing: -0.5px;
+    }
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 16px;
+      max-width: 600px;
+      margin-bottom: 56px;
+    }
+
+    /* Section Dividers */
+    .section-divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), var(--accent-glow), var(--border), transparent);
+      position: relative;
+    }
+
+    /* ═══ HOW IT WORKS ═══ */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+      position: relative;
+    }
+    .step {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 28px;
+      transition: all 0.4s var(--ease-out-expo);
+      position: relative;
+      overflow: hidden;
+    }
+    .step::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background:
+        linear-gradient(rgba(6, 182, 212, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(6, 182, 212, 0.03) 1px, transparent 1px);
+      background-size: 20px 20px;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .step:hover::before { opacity: 1; }
+    .step:hover {
+      border-color: rgba(6, 182, 212, 0.3);
+      background: var(--bg-card-hover);
+      box-shadow: 0 0 30px rgba(6, 182, 212, 0.05), inset 0 0 30px rgba(6, 182, 212, 0.02);
+      transform: translateY(-4px);
+    }
+    .step-num {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-glow);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: var(--accent-bright);
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.2);
+    }
+    .step h3 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+    .step p { color: var(--text-muted); font-size: 14px; line-height: 1.7; }
+
+    /* ═══ TIERS ═══ */
+    .tiers {
+      display: grid;
+      gap: 12px;
+      max-width: 700px;
+    }
+    .tier {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.4s var(--ease-out-expo);
+    }
+    .tier:hover {
+      border-color: rgba(255, 255, 255, 0.08);
+      background: var(--bg-card-hover);
+    }
+    .tier.active {
+      border-color: rgba(255, 255, 255, 0.1);
+      background: var(--bg-card-hover);
+    }
+    .tier-dot-container {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .tier-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .tier-dot::after {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      right: -4px;
+      bottom: -4px;
+      border-radius: 50%;
+      background: inherit;
+      opacity: 0.3;
+      animation: tierPulse 2.5s ease-in-out infinite;
+    }
+    @keyframes tierPulse {
+      0%, 100% { transform: scale(1); opacity: 0.3; }
+      50% { transform: scale(1.5); opacity: 0; }
+    }
+
+    /* Signal waveform */
+    .tier-signal {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      height: 16px;
+    }
+    .tier-signal-bar {
+      width: 2px;
+      border-radius: 1px;
+      animation: signalWave 1.5s ease-in-out infinite;
+    }
+    .tier-signal-bar:nth-child(1) { height: 4px; animation-delay: 0s; }
+    .tier-signal-bar:nth-child(2) { height: 8px; animation-delay: 0.1s; }
+    .tier-signal-bar:nth-child(3) { height: 12px; animation-delay: 0.2s; }
+    .tier-signal-bar:nth-child(4) { height: 6px; animation-delay: 0.3s; }
+    @keyframes signalWave {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(0.4); }
+    }
+
+    .tier-content { flex: 1; }
+    .tier h4 { font-family: var(--font-display); font-size: 16px; font-weight: 500; margin-bottom: 6px; }
+    .tier p { color: var(--text-muted); font-size: 14px; }
+    .tier-detail {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s var(--ease-out-expo), margin-top 0.3s;
+      margin-top: 0;
+    }
+    .tier.active .tier-detail {
+      max-height: 100px;
+      margin-top: 10px;
+    }
+    .tier-detail p {
+      font-size: 13px;
+      color: var(--text-dim);
+      font-style: italic;
+    }
+
+    /* ═══ RESEARCH ═══ */
+    .research-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+    .research-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s var(--ease-out-expo);
+    }
+    .research-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 200%;
+      height: 100%;
+      background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(99, 102, 241, 0.03) 40%,
+        rgba(6, 182, 212, 0.05) 50%,
+        rgba(99, 102, 241, 0.03) 60%,
+        transparent 80%
+      );
+      transition: left 0.6s ease;
+    }
+    .research-card:hover::before { left: 0; }
+    .research-card:hover {
+      border-color: rgba(99, 102, 241, 0.2);
+      transform: translateY(-4px);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+    .research-card h3 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .research-card p { color: var(--text-muted); font-size: 14px; line-height: 1.7; position: relative; }
+    .research-card cite {
+      display: block;
+      color: var(--text-dim);
+      font-size: 11px;
+      font-style: normal;
+      margin-top: 14px;
+      font-family: var(--font-display);
+      letter-spacing: 0.5px;
+      position: relative;
+    }
+    .research-card cite::before {
+      content: attr(data-ref);
+      color: var(--cyan);
+      margin-right: 6px;
+      font-weight: 600;
+    }
+
+    /* ═══ PRIVACY ═══ */
+    .privacy-points {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .privacy-point {
+      display: flex;
+      gap: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      transition: all 0.3s var(--ease-out-expo);
+    }
+    .privacy-point:hover {
+      border-color: rgba(34, 197, 94, 0.2);
+      background: var(--bg-card-hover);
+    }
+    .privacy-icon {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .privacy-icon svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--green);
+      fill: none;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      transition: stroke-dashoffset 0.6s var(--ease-out-expo);
+    }
+    .privacy-point.visible .privacy-icon svg {
+      stroke-dashoffset: 0;
+    }
+    .privacy-point h4 {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    .privacy-point p { color: var(--text-muted); font-size: 13px; }
+
+    /* ═══ INVEST ═══ */
+    .invest-section {
+      background: linear-gradient(180deg, var(--bg) 0%, #080818 50%, var(--bg) 100%);
+    }
+    .invest-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .invest-form {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .invest-form::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background:
+        linear-gradient(rgba(99, 102, 241, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99, 102, 241, 0.02) 1px, transparent 1px);
+      background-size: 24px 24px;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+    .invest-form:focus-within::before { opacity: 1; }
+    .invest-form h3 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 400;
+      margin-bottom: 8px;
+      position: relative;
+    }
+    .invest-form > p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 28px;
+      position: relative;
+    }
+    .form-group { margin-bottom: 18px; position: relative; }
+    .form-group label {
+      display: block;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      font-family: var(--font-display);
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: rgba(6, 6, 15, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      color: var(--text);
+      font-size: 15px;
+      font-family: var(--font-body);
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1), 0 0 20px rgba(99, 102, 241, 0.05);
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .form-submit {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: var(--font-display);
+      letter-spacing: 0.5px;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+      position: relative;
+    }
+    .form-submit:hover {
+      box-shadow: 0 0 30px rgba(99, 102, 241, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .invest-info h4 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    .invest-info p {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.8;
+      margin-bottom: 24px;
+    }
+
+    .invest-stat {
+      display: flex;
+      gap: 32px;
+      margin-top: 36px;
+    }
+    .invest-stat div { text-align: center; }
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 300;
+      color: var(--cyan-bright);
+      text-shadow: 0 0 20px rgba(6, 182, 212, 0.3);
+    }
+    .stat-label {
+      font-size: 10px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-top: 4px;
+      font-family: var(--font-display);
+    }
+
+    .invest-cta-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 36px;
+      padding: 16px 36px;
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      color: white;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      font-family: var(--font-display);
+      letter-spacing: 0.5px;
+      transition: all 0.3s;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .invest-cta-link::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+      animation: btnScan 4s ease-in-out infinite;
+    }
+    .invest-cta-link:hover {
+      box-shadow: 0 0 40px rgba(99, 102, 241, 0.5);
+      transform: translateY(-2px);
+    }
+
+    /* ═══ DOWNLOAD ═══ */
+    .download { text-align: center; padding: 120px 0; }
+    .download h2 {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 300;
+      margin-bottom: 16px;
+    }
+    .download p { color: var(--text-muted); margin-bottom: 44px; font-size: 16px; }
+    .store-badges { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .store-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 32px;
+      color: var(--text);
+      text-decoration: none;
+      transition: all 0.3s var(--ease-out-expo);
+    }
+    .store-badge:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.1);
+      transform: translateY(-2px);
+    }
+    .store-badge span { font-size: 10px; color: var(--text-muted); display: block; font-family: var(--font-display); letter-spacing: 0.5px; }
+    .store-badge strong { font-size: 16px; font-weight: 500; font-family: var(--font-display); }
+
+    /* System Notice (Disclaimer) */
+    .system-notice {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      max-width: 700px;
+      margin: 56px auto 0;
+      position: relative;
+    }
+    .system-notice::before {
+      content: 'SYSTEM NOTICE';
+      display: block;
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--cyan);
+      margin-bottom: 12px;
+    }
+    .system-notice p {
+      color: var(--text-dim);
+      font-size: 12px;
+      line-height: 1.9;
+      text-align: left;
+    }
+
+    /* ═══ FOOTER ═══ */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0;
+      position: relative;
+    }
+    footer::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), rgba(6, 182, 212, 0.2), var(--border), transparent);
+    }
+    footer .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    footer p {
+      color: var(--text-dim);
+      font-size: 12px;
+      font-family: var(--font-display);
+      letter-spacing: 0.5px;
+    }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a {
+      color: var(--text-dim);
+      font-size: 13px;
+      text-decoration: none;
+      font-family: var(--font-display);
+      letter-spacing: 0.3px;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--cyan); }
+
+    /* ═══ SUCCESS MESSAGE ═══ */
+    .form-success { display: none; text-align: center; padding: 40px 20px; }
+    .form-success h3 { color: var(--green); font-size: 20px; margin-bottom: 10px; font-family: var(--font-display); }
+    .form-success p { color: var(--text-muted); font-size: 14px; }
+
+    /* ═══ RESPONSIVE ═══ */
+    @media (max-width: 768px) {
+      .invest-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .nav-status { display: none; }
+      .invest-stat { flex-direction: column; gap: 20px; }
+      section { padding: 80px 0; }
+      .hero { padding: 140px 0 80px; }
+      .hero-orb-1 { width: 300px; height: 300px; }
+      .hero-orb-2 { width: 250px; height: 250px; }
+      .hero-orb-3 { display: none; }
+      .data-flow { display: none; }
+      .research-grid { grid-template-columns: 1fr; }
+      .privacy-points { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      #particle-canvas { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<nav>
+  <div class="container">
+    <a href="index.html" class="nav-brand">
+      TRUST LENS
+      <span class="nav-status">
+        <span class="nav-status-dot"></span>
+        ONLINE
+      </span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#how">Protocol</a></li>
+      <li><a href="#tiers">Analysis</a></li>
+      <li><a href="#research">Research</a></li>
+      <li><a href="#privacy">Privacy</a></li>
+      <li><a href="shares.html">Shares</a></li>
+      <li><a href="#invest">Invest</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="hero-orb hero-orb-3"></div>
+  <div class="container hero-content">
+    <div class="hero-badge">Research-Backed Relationship Intelligence</div>
+    <h1>Awareness through <em>patterns</em>,<br>not accusations</h1>
+    <p>Trust Lens helps couples understand their relationship health through communication pattern analysis. Both partners participate. Neither sees the other's data. The truth lives in the patterns.</p>
+    <div class="hero-cta">
+      <a href="#download" class="btn btn-primary">Get Trust Lens</a>
+      <a href="#how" class="btn btn-secondary">See The Protocol</a>
+    </div>
+    <div class="data-flow">
+      <div class="data-flow-line"></div>
+      <div class="data-flow-dot"></div>
+      <div class="data-flow-line"></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section id="how">
+  <div class="container">
+    <div class="section-label reveal">How It Works</div>
+    <h2 class="section-title reveal reveal-delay-1">Four steps to clarity</h2>
+    <p class="section-desc reveal reveal-delay-2">Trust Lens never reads your messages. It watches patterns — timing, rhythm, consistency — and tells you what they mean.</p>
+
+    <div class="steps">
+      <div class="step reveal reveal-delay-1">
+        <div class="step-num">01</div>
+        <h3>Both Partners Install</h3>
+        <p>Trust Lens only works when both partners participate. One person creates a pair code, the other enters it. Mutual consent is built into the architecture.</p>
+      </div>
+      <div class="step reveal reveal-delay-2">
+        <div class="step-num">02</div>
+        <h3>Calibration Interview</h3>
+        <p>A structured onboarding conversation establishes your relationship baseline — communication style, schedules, boundaries. This data never leaves your device.</p>
+      </div>
+      <div class="step reveal reveal-delay-3">
+        <div class="step-num">03</div>
+        <h3>Pattern Observation</h3>
+        <p>Over 14 days, Trust Lens learns your normal communication rhythm. It tracks timing, frequency, and behavioral signals — never message content.</p>
+      </div>
+      <div class="step reveal reveal-delay-4">
+        <div class="step-num">04</div>
+        <h3>Shared Insights</h3>
+        <p>Both partners see the same health dashboard. Weekly reports explain what patterns mean, grounded in peer-reviewed relationship science.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section id="tiers">
+  <div class="container">
+    <div class="section-label reveal">Analysis Output</div>
+    <h2 class="section-title reveal reveal-delay-1">Honest, measured, never accusatory</h2>
+    <p class="section-desc reveal reveal-delay-2">Trust Lens communicates in tiers. It's gentle when patterns are ambiguous and direct when they're clear.</p>
+
+    <div class="tiers">
+      <div class="tier active reveal reveal-delay-1" data-color="var(--green)" onclick="toggleTier(this)">
+        <div class="tier-dot-container">
+          <div class="tier-dot" style="background: var(--green)"></div>
+          <div class="tier-signal">
+            <div class="tier-signal-bar" style="background: var(--green)"></div>
+            <div class="tier-signal-bar" style="background: var(--green)"></div>
+            <div class="tier-signal-bar" style="background: var(--green)"></div>
+            <div class="tier-signal-bar" style="background: var(--green)"></div>
+          </div>
+        </div>
+        <div class="tier-content">
+          <h4 style="color: var(--green)">Your Trust Landscape Looks Healthy</h4>
+          <p>Communication patterns are consistent with your established baseline. No significant behavioral shifts detected.</p>
+          <div class="tier-detail">
+            <p>All behavioral signals within normal parameters. Continue monitoring.</p>
+          </div>
+        </div>
+      </div>
+      <div class="tier reveal reveal-delay-2" onclick="toggleTier(this)">
+        <div class="tier-dot-container">
+          <div class="tier-dot" style="background: var(--yellow)"></div>
+          <div class="tier-signal">
+            <div class="tier-signal-bar" style="background: var(--yellow)"></div>
+            <div class="tier-signal-bar" style="background: var(--yellow)"></div>
+            <div class="tier-signal-bar" style="background: var(--yellow)"></div>
+            <div class="tier-signal-bar" style="background: var(--yellow)"></div>
+          </div>
+        </div>
+        <div class="tier-content">
+          <h4 style="color: var(--yellow)">Something Shifted</h4>
+          <p>Trust Lens noticed a change in communication rhythm. This could reflect stress, schedule changes, or something worth a conversation.</p>
+          <div class="tier-detail">
+            <p>Minor deviations detected. Often resolves naturally within 48 hours.</p>
+          </div>
+        </div>
+      </div>
+      <div class="tier reveal reveal-delay-3" onclick="toggleTier(this)">
+        <div class="tier-dot-container">
+          <div class="tier-dot" style="background: var(--orange)"></div>
+          <div class="tier-signal">
+            <div class="tier-signal-bar" style="background: var(--orange)"></div>
+            <div class="tier-signal-bar" style="background: var(--orange)"></div>
+            <div class="tier-signal-bar" style="background: var(--orange)"></div>
+            <div class="tier-signal-bar" style="background: var(--orange)"></div>
+          </div>
+        </div>
+        <div class="tier-content">
+          <h4 style="color: var(--orange)">A Pattern Is Forming</h4>
+          <p>A sustained pattern of behavioral change has been detected. This is consistent with what relationship researchers call 'compartmentalization.'</p>
+          <div class="tier-detail">
+            <p>Sustained deviation across multiple signal vectors. Recommend discussion.</p>
+          </div>
+        </div>
+      </div>
+      <div class="tier reveal reveal-delay-4" onclick="toggleTier(this)">
+        <div class="tier-dot-container">
+          <div class="tier-dot" style="background: var(--red)"></div>
+          <div class="tier-signal">
+            <div class="tier-signal-bar" style="background: var(--red)"></div>
+            <div class="tier-signal-bar" style="background: var(--red)"></div>
+            <div class="tier-signal-bar" style="background: var(--red)"></div>
+            <div class="tier-signal-bar" style="background: var(--red)"></div>
+          </div>
+        </div>
+        <div class="tier-content">
+          <h4 style="color: var(--red)">Trust Lens Has Something to Tell You</h4>
+          <p>The data shows a pattern consistent with what digital forensics research identifies as active deception. The patterns here leave little room for alternative explanation.</p>
+          <div class="tier-detail">
+            <p>High-confidence detection across all monitored vectors.</p>
+          </div>
+        </div>
+      </div>
+      <div class="tier reveal reveal-delay-5" onclick="toggleTier(this)">
+        <div class="tier-dot-container">
+          <div class="tier-dot" style="background: var(--text-dim)"></div>
+          <div class="tier-signal">
+            <div class="tier-signal-bar" style="background: var(--text-dim)"></div>
+            <div class="tier-signal-bar" style="background: var(--text-dim)"></div>
+            <div class="tier-signal-bar" style="background: var(--text-dim)"></div>
+            <div class="tier-signal-bar" style="background: var(--text-dim)"></div>
+          </div>
+        </div>
+        <div class="tier-content">
+          <h4>Unknown / Insufficient Data</h4>
+          <p>Trust Lens couldn't form a clear assessment. The patterns are too ambiguous to interpret responsibly. It will never force a reading when it isn't confident.</p>
+          <div class="tier-detail">
+            <p>Insufficient signal density. More data required for assessment.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section id="research">
+  <div class="container">
+    <div class="section-label reveal">Research Foundations</div>
+    <h2 class="section-title reveal reveal-delay-1">Built on science, not suspicion</h2>
+    <p class="section-desc reveal reveal-delay-2">Every detection pattern in Trust Lens is grounded in peer-reviewed psychology and digital forensics literature.</p>
+
+    <div class="research-grid">
+      <div class="research-card reveal reveal-delay-1">
+        <h3>Gottman's Four Horsemen</h3>
+        <p>Contempt, criticism, defensiveness, and stonewalling manifest digitally as tone shifts, reply avoidance, conversation shutdowns, and deflection patterns.</p>
+        <cite data-ref="[REF-001]">Gottman, J.M. — The Seven Principles for Making Marriage Work</cite>
+      </div>
+      <div class="research-card reveal reveal-delay-2">
+        <h3>Attachment Theory</h3>
+        <p>Sudden shifts between anxious (hyper-monitoring, rapid-fire messaging) and avoidant (withdrawal, delayed replies) communication styles signal internal state changes.</p>
+        <cite data-ref="[REF-002]">Hazan, C. & Shaver, P. (1987) — Romantic love as attachment process</cite>
+      </div>
+      <div class="research-card reveal reveal-delay-3">
+        <h3>Deception Detection</h3>
+        <p>Liars exhibit response latency changes, over-justification, and topic steering. These patterns are detectable in communication metadata without reading content.</p>
+        <cite data-ref="[REF-003]">DePaulo, B.M. et al. (2003) — Cues to deception, meta-analysis</cite>
+      </div>
+      <div class="research-card reveal reveal-delay-4">
+        <h3>Pattern of Life Analysis</h3>
+        <p>Establish a behavioral baseline over 2-4 weeks, then detect statistically significant deviations. The core methodology behind Trust Lens's detection engine.</p>
+        <cite data-ref="[REF-004]">Digital forensics methodology — behavioral baseline deviation</cite>
+      </div>
+      <div class="research-card reveal reveal-delay-5">
+        <h3>Cognitive Dissonance</h3>
+        <p>People engaged in betrayal exhibit behavioral inconsistency: increased affection alternating with withdrawal. We call this the "guilt compensation pattern."</p>
+        <cite data-ref="[REF-005]">Festinger, L. (1957) — A Theory of Cognitive Dissonance</cite>
+      </div>
+      <div class="research-card reveal reveal-delay-6">
+        <h3>Digital Infidelity Research</h3>
+        <p>Secretive phone behavior, new app installations, and platform switching correlate with extradyadic involvement in validated studies.</p>
+        <cite data-ref="[REF-006]">Cravens, J.D., Leckie, K.R. & Whiting, J.B. (2013)</cite>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section id="privacy">
+  <div class="container">
+    <div class="section-label reveal">Privacy Architecture</div>
+    <h2 class="section-title reveal reveal-delay-1">What we never do</h2>
+    <p class="section-desc reveal reveal-delay-2">Trust Lens was designed by people who believe surveillance is the problem, not the solution.</p>
+
+    <div class="privacy-points">
+      <div class="privacy-point reveal reveal-delay-1">
+        <div class="privacy-icon">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <div>
+          <h4>Never reads message content</h4>
+          <p>Trust Lens analyzes notification metadata — timestamps, app IDs, deletion events. The words in your messages are never accessed, stored, or transmitted.</p>
+        </div>
+      </div>
+      <div class="privacy-point reveal reveal-delay-2">
+        <div class="privacy-icon">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <div>
+          <h4>Process and discard</h4>
+          <p>Raw events are converted to numerical feature vectors within 50ms, then destroyed. Only anonymous vectors are stored locally, encrypted, with a 30-day expiry.</p>
+        </div>
+      </div>
+      <div class="privacy-point reveal reveal-delay-3">
+        <div class="privacy-icon">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <div>
+          <h4>Neither partner sees raw data</h4>
+          <p>The shared dashboard shows computed health scores only. Neither partner can see the other's notification metadata, app usage, or behavioral signals.</p>
+        </div>
+      </div>
+      <div class="privacy-point reveal reveal-delay-4">
+        <div class="privacy-icon">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <div>
+          <h4>Unpairing deletes everything</h4>
+          <p>If either partner unpairs, all shared data is deleted immediately and permanently. Each partner keeps only their own local data.</p>
+        </div>
+      </div>
+      <div class="privacy-point reveal reveal-delay-5">
+        <div class="privacy-icon">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <div>
+          <h4>Mutual consent required</h4>
+          <p>Trust Lens only functions when both partners have independently installed it and paired. One-sided surveillance is architecturally impossible.</p>
+        </div>
+      </div>
+      <div class="privacy-point reveal reveal-delay-6">
+        <div class="privacy-icon">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <div>
+          <h4>No server-side logging</h4>
+          <p>API calls to our AI model carry anonymous feature vectors. Request logging is disabled. Nothing persists server-side after inference completes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section id="invest" class="invest-section">
+  <div class="container">
+    <div class="section-label reveal">Invest in Trust Lens</div>
+    <h2 class="section-title reveal reveal-delay-1">Be part of what we're building</h2>
+    <p class="section-desc reveal reveal-delay-2">Trust Lens is backed by Zero Gravity Data Analytics. We're raising capital to scale our AI infrastructure and bring this product to market.</p>
+
+    <div class="invest-grid">
+      <div class="invest-info reveal reveal-delay-3">
+        <h4>Why Trust Lens</h4>
+        <p>The relationship health market has no honest player. Dating apps profit from churn, therapy apps avoid hard truths, and "spy apps" enable abuse. Trust Lens is the first product that serves the relationship itself — not either partner's anxiety.</p>
+
+        <h4>What your investment funds</h4>
+        <p>AI model training on Vertex AI (GEAR platform), app store launches on Android and iOS, marketing, and ongoing model refinement based on anonymized pattern feedback.</p>
+
+        <h4>Our approach</h4>
+        <p>Research-first. Privacy-first. Built on peer-reviewed science, not surveillance. Mutual consent architecture means Trust Lens can never be weaponized.</p>
+
+        <div class="invest-stat">
+          <div>
+            <div class="stat-value" data-count="50" data-prefix="$">$0</div>
+            <div class="stat-label">Per Share</div>
+          </div>
+          <div>
+            <div class="stat-value" data-count="100">0</div>
+            <div class="stat-label">Available Now</div>
+          </div>
+          <div>
+            <div class="stat-value" data-count="6">0</div>
+            <div class="stat-label">Max Per Person</div>
+          </div>
+        </div>
+
+        <a href="shares.html" class="invest-cta-link">Buy Shares — $50 Each</a>
+      </div>
+
+      <div class="invest-form reveal reveal-delay-4" id="invest-form-container">
+        <div id="invest-form-content">
+          <h3>Express Interest</h3>
+          <p>Tell us about yourself and we'll be in touch with details on how to participate.</p>
+
+          <form id="investor-form" onsubmit="handleInvestorSubmit(event)">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" name="name" required placeholder="Your name">
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" name="email" required placeholder="you@example.com">
+            </div>
+            <div class="form-group">
+              <label>Investment Interest Range</label>
+              <select name="range" required>
+                <option value="">Select a range</option>
+                <option value="under-1k">Under $1,000</option>
+                <option value="1k-5k">$1,000 - $5,000</option>
+                <option value="5k-25k">$5,000 - $25,000</option>
+                <option value="25k-plus">$25,000+</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>What interests you about Trust Lens? (Optional)</label>
+              <textarea name="message" placeholder="Tell us why you want to be involved..."></textarea>
+            </div>
+            <button type="submit" class="form-submit">Submit Interest</button>
+          </form>
+        </div>
+
+        <div class="form-success" id="form-success">
+          <h3>Thank You</h3>
+          <p>We've received your interest. A member of the Zero Gravity Data Analytics team will be in touch within 48 hours.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section id="download" class="download">
+  <div class="container">
+    <h2 class="reveal">Ready to see clearly?</h2>
+    <p class="reveal reveal-delay-1">Download Trust Lens and start your calibration. Both partners need the app installed to begin.</p>
+
+    <div class="store-badges reveal reveal-delay-2">
+      <a href="#" class="store-badge">
+        <div>
+          <span>Download on the</span>
+          <strong>App Store</strong>
+        </div>
+      </a>
+      <a href="#" class="store-badge">
+        <div>
+          <span>Get it on</span>
+          <strong>Google Play</strong>
+        </div>
+      </a>
+    </div>
+
+    <div class="system-notice reveal reveal-delay-3">
+      <p>Trust Lens is a relationship awareness tool, not surveillance software. It is not evidence, not legally admissible, and not a replacement for honest conversation. Trust Lens does not diagnose, accuse, or assign blame. It presents communication patterns for reflection and discussion. If you or someone you know is experiencing domestic violence, contact your local support service.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>&copy; 2026 Zero Gravity Data Analytics</p>
+    <div class="footer-links">
+      <a href="shares.html">Shares</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ═══ PARTICLE CANVAS ═══
+(function() {
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let animFrame;
+  const PARTICLE_COUNT = 60;
+  const CONNECTION_DISTANCE = 120;
+  const isMobile = window.innerWidth < 768;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function createParticles() {
+    particles = [];
+    const count = isMobile ? 25 : PARTICLE_COUNT;
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.3,
+        size: Math.random() * 1.5 + 0.5,
+        opacity: Math.random() * 0.4 + 0.1,
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.x < 0) p.x = canvas.width;
+      if (p.x > canvas.width) p.x = 0;
+      if (p.y < 0) p.y = canvas.height;
+      if (p.y > canvas.height) p.y = 0;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(99, 102, 241, ${p.opacity})`;
+      ctx.fill();
+
+      for (let j = i + 1; j < particles.length; j++) {
+        const p2 = particles[j];
+        const dx = p.x - p2.x;
+        const dy = p.y - p2.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < CONNECTION_DISTANCE) {
+          const opacity = (1 - dist / CONNECTION_DISTANCE) * 0.12;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = `rgba(6, 182, 212, ${opacity})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    animFrame = requestAnimationFrame(draw);
+  }
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!prefersReducedMotion) {
+    resize();
+    createParticles();
+    draw();
+    window.addEventListener('resize', () => {
+      resize();
+      createParticles();
+    });
+  }
+})();
+
+// ═══ SCROLL REVEAL ═══
+(function() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, {
+    threshold: 0.1,
+    rootMargin: '0px 0px -40px 0px'
+  });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Privacy checkmark animations
+  const privacyObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.privacy-point').forEach(el => privacyObserver.observe(el));
+})();
+
+// ═══ COUNTER ANIMATION ═══
+(function() {
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const target = parseInt(el.dataset.count);
+        const prefix = el.dataset.prefix || '';
+        const duration = 1500;
+        const start = performance.now();
+
+        function step(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = Math.round(target * eased);
+          el.textContent = prefix + current;
+          if (progress < 1) requestAnimationFrame(step);
+        }
+
+        requestAnimationFrame(step);
+        counterObserver.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('[data-count]').forEach(el => counterObserver.observe(el));
+})();
+
+// ═══ TIER INTERACTIVITY ═══
+function toggleTier(el) {
+  const wasActive = el.classList.contains('active');
+  document.querySelectorAll('.tier').forEach(t => t.classList.remove('active'));
+  if (!wasActive) el.classList.add('active');
+}
+
+// ═══ FORM HANDLING ═══
+function handleInvestorSubmit(e) {
+  e.preventDefault();
+  const form = e.target;
+  const data = new FormData(form);
+  const payload = Object.fromEntries(data.entries());
+
+  console.log('Investor interest:', payload);
+
+  const stored = JSON.parse(localStorage.getItem('investor_interests') || '[]');
+  stored.push({...payload, submittedAt: new Date().toISOString()});
+  localStorage.setItem('investor_interests', JSON.stringify(stored));
+
+  document.getElementById('invest-form-content').style.display = 'none';
+  document.getElementById('form-success').style.display = 'block';
+}
+</script>
+
+</body>
+</html>
